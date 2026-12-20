@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "MSA Audit",
+    "slug": "msa-audit",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "platforms": ["android", "ios"],
+    "android": { "package": "com.yourcompany.msaaudit" },
+    "ios": { "bundleIdentifier": "com.yourcompany.msaaudit" }
+  }
+}
