@@ -4,12 +4,19 @@
     "slug": "msa-audit",
     "version": "1.0.0",
     "orientation": "portrait",
-    "platforms": ["android", "ios"],
+    "platforms": ["android", "ios", "web"],
     "android": {
       "package": "com.fatimapackaging.msaaudit"
     },
     "ios": {
       "bundleIdentifier": "com.fatimapackaging.msaaudit"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "experiments": {
+      "baseUrl": "/msa-audit"
     },
     "plugins": [
       ["expo-image-picker", { "photosPermission": "Allow access to photos to attach observation pictures." }]
