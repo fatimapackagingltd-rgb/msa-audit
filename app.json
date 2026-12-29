@@ -5,7 +5,14 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "platforms": ["android", "ios"],
-    "android": { "package": "com.yourcompany.msaaudit" },
-    "ios": { "bundleIdentifier": "com.yourcompany.msaaudit" }
+    "android": {
+      "package": "com.fatimapackaging.msaaudit"
+    },
+    "ios": {
+      "bundleIdentifier": "com.fatimapackaging.msaaudit"
+    },
+    "plugins": [
+      ["expo-image-picker", { "photosPermission": "Allow access to photos to attach observation pictures." }]
+    ]
   }
 }
