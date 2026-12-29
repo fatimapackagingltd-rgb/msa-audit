@@ -17,9 +17,6 @@
     },
     "experiments": {
       "baseUrl": "/msa-audit"
-    },
-    "plugins": [
-      ["expo-image-picker", { "photosPermission": "Allow access to photos to attach observation pictures." }]
-    ]
+    }
   }
 }
