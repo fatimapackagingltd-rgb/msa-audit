@@ -8,34 +8,25 @@ import {
   OBSERVATION_TYPES, INJURY_CLASSES, YES_NO_NA, YES_NO,
 } from '../categories';
 
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+  'August', 'September', 'October', 'November', 'December'];
+const monthLabel = (d) => {
+  if (!d) return '';
+  return `${MONTHS[parseInt(String(d).slice(5, 7), 10) - 1]} ${String(d).slice(0, 4)}`;
+};
+
 const today = () => new Date().toISOString().slice(0, 10);
 
-const DEFAULT_HEADER = {
-  msa_date: today(), accompanied_by: '', audited_by: '', area_audited: '',
-  start_time: '', end_time: '', submitted_by: '', shared_with_unit_owner: null,
-};
-const emptyContact = () => ({
-  job_description: '', employee_name: '', employee_p_number: '',
-  employee_type: null, overall_feedback: null,
-});
-const emptyObservation = () => ({
-  description: '', observation_type: null, injury_classification: null,
-  observation_category: null, observation_subcategory: null,
-  responsible_person: '', responsible_dept: '', responsible_section: '',
-  consent_taken: null, on_spot_closure: null, target_date: '',
-  photo_uri: null,
-});
-
-// Empty strings -> null so Postgres date/time/check columns accept them
-const clean = (obj) =>
-  Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, v === '' ? null : v]));
-
-const hasContent = (obj) =>
-  Object.values(obj).some((v) => v !== '' && v !== null && v !== undefined);
-
-export default function NewAuditScreen({ onDone, onCancel }) {
-  const [header, setHeader] = useState(DEFAULT_HEADER);
-  const [contacts, setContacts] = useState([emptyContact()]);
+export default function NewAuditScreen({ scheduled = null, onDone, onCancel }) {
+  const [header, setHeader] = useState(() => ({
+    msa_date: today(), accompanied_by: '', audited_by: '',
+    area_audited: scheduled?.area || '',
+    start_time: '', end_time: '', submitted_by: '', shared_with_unit_owner: null,
+  }));
+  const [contacts, setContacts] = useState([{
+    job_description: '', employee_name: '', employee_p_number: '',
+    employee_type: null, overall_feedback: null,
+  }]);
   const [observations, setObservations] = useState([]);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState('');
@@ -44,19 +35,25 @@ export default function NewAuditScreen({ onDone, onCancel }) {
   const patchAt = (setter, i, patch) =>
     setter((list) => list.map((item, idx) => (idx === i ? { ...item, ...patch } : item)));
   const removeAt = (setter, i) => setter((list) => list.filter((_, idx) => idx !== i));
-    const URDU_SCRIPT = /[\u0600-\u06FF]/;
-  const translateIfUrdu = async (text) => {
-    if (!text || !URDU_SCRIPT.test(text)) return text;
-    try {
-      const res = await fetch(
-        `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=ur|en`
-      );
-      const json = await res.json();
-      return json?.responseData?.translatedText || text;
-    } catch (e) {
-      return text;
-    }
-  };
+
+  const emptyObservation = () => ({
+    description: '', observation_type: null, injury_classification: null,
+    observation_category: null, observation_subcategory: null,
+    responsible_person: '', responsible_dept: '', responsible_section: '',
+    consent_taken: null, on_spot_closure: null, target_date: '',
+    photo_uri: null,
+  });
+  const emptyContact = () => ({
+    job_description: '', employee_name: '', employee_p_number: '',
+    employee_type: null, overall_feedback: null,
+  });
+
+  // Empty strings -> null so Postgres date/time/check columns accept them
+  const clean = (obj) =>
+    Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, v === '' ? null : v]));
+  const hasContent = (obj) =>
+    Object.values(obj).some((v) => v !== '' && v !== null && v !== undefined);
+
   const pickPhoto = async (i) => {
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!perm.granted) return setMessage('Please allow access to photos to upload a picture.');
@@ -119,10 +116,19 @@ export default function NewAuditScreen({ onDone, onCancel }) {
             errors.push(`Photo ${idx + 1} not uploaded: ${e.message}`);
           }
         }
-        rows.push(clean({ ...rest, description: await translateIfUrdu(rest.description), photo_path, audit_id: audit.id, sort_order: idx }));
+        rows.push(clean({ ...rest, photo_path, audit_id: audit.id, sort_order: idx }));
       }
       const r = await supabase.from('audit_observations').insert(rows);
       if (r.error) errors.push(r.error.message);
+    }
+
+    // Link this submission to the scheduled audit, so it moves to Completed
+    if (scheduled) {
+      const r = await supabase.rpc('complete_schedule', {
+        p_schedule_id: scheduled.id,
+        p_audit_id: audit.id,
+      });
+      if (r.error) errors.push(`Audit saved, but schedule not updated: ${r.error.message}`);
     }
     setSaving(false);
 
@@ -136,8 +142,19 @@ export default function NewAuditScreen({ onDone, onCancel }) {
       <Text style={s.title}>Management Safety Audit</Text>
       <Text style={s.formNo}>Form FPL/HSE/3.3/RF</Text>
 
+      {scheduled ? (
+        <Section title="Scheduled audit">
+          <Text style={s.banner}>
+            {monthLabel(scheduled.audit_month)} · Area: {scheduled.area}
+          </Text>
+          <Text style={s.bannerSub}>
+            {scheduled.employee_name} · {scheduled.p_number}
+          </Text>
+        </Section>
+      ) : null}
+
       <Section title="Audit details">
-        <Field label="MSA date (YYYY-MM-DD)" value={header.msa_date} onChangeText={setH('msa_date')} placeholder="2026-12-20" />
+        <Field label="MSA date (YYYY-MM-DD)" value={header.msa_date} onChangeText={setH('msa_date')} placeholder="2027-01-15" />
         <Field label="Accompanied by (mandatory)" value={header.accompanied_by} onChangeText={setH('accompanied_by')} />
         <Field label="Audited by" value={header.audited_by} onChangeText={setH('audited_by')} />
         <Field label="Area audited" value={header.area_audited} onChangeText={setH('area_audited')} />
@@ -153,7 +170,7 @@ export default function NewAuditScreen({ onDone, onCancel }) {
             onChangeText={(v) => patchAt(setContacts, i, { job_description: v })} />
           <Field label="Employee name" value={c.employee_name}
             onChangeText={(v) => patchAt(setContacts, i, { employee_name: v })} />
-            <Field label="Employee P Number"
+          <Field label="Employee P Number"
             value={c.employee_p_number || 'FPL-'}
             keyboardType="number-pad"
             onChangeText={(v) => {
@@ -190,7 +207,7 @@ export default function NewAuditScreen({ onDone, onCancel }) {
 
         return (
           <Section key={`o${i}`} title={`Observation ${i + 1}`}>
-                        <Field label="Description (type or speak in Urdu)" multiline value={o.description}
+            <Field label="Description" multiline value={o.description}
               onChangeText={(v) => patchAt(setObservations, i, { description: v })} />
 
             <View style={s.photoBox}>
@@ -266,6 +283,8 @@ const s = StyleSheet.create({
   container: { padding: 16, paddingBottom: 60, backgroundColor: '#f4f6f8' },
   title: { fontSize: 22, fontWeight: '700', color: '#1d3557' },
   formNo: { fontSize: 13, color: '#666', marginBottom: 14 },
+  banner: { fontSize: 16, fontWeight: '700', color: '#1d3557' },
+  bannerSub: { fontSize: 13, color: '#555', marginTop: 4 },
   row: { flexDirection: 'row', gap: 10 },
   half: { flex: 1 },
   message: { color: '#1d3557', fontWeight: '600', textAlign: 'center', marginBottom: 12 },
