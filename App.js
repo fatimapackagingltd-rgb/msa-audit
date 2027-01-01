@@ -1,11 +1,16 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Pressable, ActivityIndicator, StyleSheet, SafeAreaView, StatusBar } from 'react-native';
+import { View, Text, Pressable, ActivityIndicator, StyleSheet, SafeAreaView, StatusBar, Platform } from 'react-native';
 import { supabase } from './src/supabase';
 import LoginScreen from './src/screens/LoginScreen';
 import DueAuditsScreen from './src/screens/DueAuditsScreen';
 import AuditListScreen from './src/screens/AuditListScreen';
 import NewAuditScreen from './src/screens/NewAuditScreen';
 import AuditDetailScreen from './src/screens/AuditDetailScreen';
+
+// Android status bar height, plus a little space so titles are not cramped
+const TOP_SPACE = Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 8 : 0;
+// Space for the phone's navigation buttons, so the tabs are not hidden
+const BOTTOM_SPACE = Platform.OS === 'android' ? 28 : 0;
 
 export default function App() {
   const [session, setSession] = useState(null);
@@ -124,10 +129,10 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#f4f6f8' },
+  safe: { flex: 1, backgroundColor: '#f4f6f8', paddingTop: TOP_SPACE },
   content: { flex: 1 },
   center: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-  bar: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: '#dde3e9', backgroundColor: '#fff' },
+  bar: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: '#dde3e9', backgroundColor: '#fff', paddingBottom: BOTTOM_SPACE },
   tab: { flex: 1, paddingVertical: 12, alignItems: 'center' },
   tabActive: { backgroundColor: '#1d3557' },
   tabText: { fontSize: 14, fontWeight: '600', color: '#1d3557' },
