@@ -10,7 +10,7 @@ import AuditDetailScreen from './src/screens/AuditDetailScreen';
 // Android status bar height, plus a little space so titles are not cramped
 const TOP_SPACE = Platform.OS === 'android' ? (StatusBar.currentHeight || 0) + 8 : 0;
 // Space for the phone's navigation buttons, so the tabs are not hidden
-const BOTTOM_SPACE = Platform.OS === 'android' ? 28 : 0;
+const BOTTOM_SPACE = Platform.OS === 'android' ? 48 : 0;
 
 export default function App() {
   const [session, setSession] = useState(null);
