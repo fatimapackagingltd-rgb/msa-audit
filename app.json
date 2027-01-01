@@ -6,7 +6,8 @@
     "orientation": "portrait",
     "platforms": ["android", "ios", "web"],
     "android": {
-      "package": "com.fatimapackaging.msaaudit"
+      "package": "com.fatimapackaging.msaaudit",
+      "softwareKeyboardLayoutMode": "resize"
     },
     "ios": {
       "bundleIdentifier": "com.fatimapackaging.msaaudit"
