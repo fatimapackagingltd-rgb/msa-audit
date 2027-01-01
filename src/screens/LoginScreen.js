@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, Pressable, StyleSheet, Image } from 'react-native';
+import { View, Text, TextInput, Pressable, StyleSheet, Image, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import { supabase } from '../supabase';
 
 const logo = require('../../fpl-logo.png');
@@ -64,74 +64,75 @@ export default function LoginScreen() {
     : 'Sign in';
 
   return (
-    <View style={s.wrap}>
-      <Image source={logo} style={s.logo} resizeMode="contain" />
-      <Text style={s.title}>Management Safety Audit</Text>
-      {mode === 'forgot' && <Text style={s.hint}>Enter your email and we'll send you a reset link.</Text>}
+    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <ScrollView contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled">
+        <Image source={logo} style={s.logo} resizeMode="contain" />
+        <Text style={s.title}>Management Safety Audit</Text>
+        {mode === 'forgot' && <Text style={s.hint}>Enter your email and we'll send you a reset link.</Text>}
 
-      {mode === 'register' && (
-        <>
-          <TextInput style={s.input} placeholder="Full name" value={fullName} onChangeText={setFullName} />
-          <View style={s.pRow}>
-            <Text style={s.pPrefix}>{PREFIX}</Text>
-            <TextInput
-              style={s.pInput}
-              placeholder="P Number"
-              keyboardType="number-pad"
-              value={pDigits}
-              onChangeText={(t) => setPDigits(t.replace(/[^0-9]/g, ''))}
-              maxLength={10}
-            />
-          </View>
-        </>
-      )}
-      <TextInput
-        style={s.input}
-        placeholder="Email"
-        autoCapitalize="none"
-        keyboardType="email-address"
-        value={email}
-        onChangeText={setEmail}
-      />
-      {mode !== 'forgot' && (
+        {mode === 'register' && (
+          <>
+            <TextInput style={s.input} placeholder="Full name" value={fullName} onChangeText={setFullName} />
+            <View style={s.pRow}>
+              <Text style={s.pPrefix}>{PREFIX}</Text>
+              <TextInput
+                style={s.pInput}
+                keyboardType="number-pad"
+                value={pDigits}
+                onChangeText={(t) => setPDigits(t.replace(/[^0-9]/g, ''))}
+                maxLength={10}
+              />
+            </View>
+          </>
+        )}
         <TextInput
           style={s.input}
-          placeholder="Password"
-          secureTextEntry
-          value={password}
-          onChangeText={setPassword}
+          placeholder="Email"
+          autoCapitalize="none"
+          keyboardType="email-address"
+          value={email}
+          onChangeText={setEmail}
         />
-      )}
-
-      <Pressable onPress={submit} disabled={busy} style={[s.btn, busy && { opacity: 0.5 }]}>
-        <Text style={s.btnText}>{buttonText}</Text>
-      </Pressable>
-
-      {message ? <Text style={s.message}>{message}</Text> : null}
-
-      <View style={s.linkRow}>
-        {mode === 'login' && (
-          <Pressable onPress={() => { setMode('forgot'); setMessage(''); }}>
-            <Text style={s.linkText}>Forgot password?</Text>
-          </Pressable>
+        {mode !== 'forgot' && (
+          <TextInput
+            style={s.input}
+            placeholder="Password"
+            secureTextEntry
+            value={password}
+            onChangeText={setPassword}
+          />
         )}
-        {mode !== 'login' && (
-          <Pressable onPress={() => { setMode('login'); setMessage(''); }}>
-            <Text style={s.linkText}>Back to sign in</Text>
-          </Pressable>
-        )}
-        {mode === 'login' && (
-          <Pressable onPress={() => { setMode('register'); setMessage(''); }}>
-            <Text style={s.linkText}>New user? Register</Text>
-          </Pressable>
-        )}
-      </View>
-    </View>
+
+        <Pressable onPress={submit} disabled={busy} style={[s.btn, busy && { opacity: 0.5 }]}>
+          <Text style={s.btnText}>{buttonText}</Text>
+        </Pressable>
+
+        {message ? <Text style={s.message}>{message}</Text> : null}
+
+        <View style={s.linkRow}>
+          {mode === 'login' && (
+            <Pressable onPress={() => { setMode('forgot'); setMessage(''); }}>
+              <Text style={s.linkText}>Forgot password?</Text>
+            </Pressable>
+          )}
+          {mode !== 'login' && (
+            <Pressable onPress={() => { setMode('login'); setMessage(''); }}>
+              <Text style={s.linkText}>Back to sign in</Text>
+            </Pressable>
+          )}
+          {mode === 'login' && (
+            <Pressable onPress={() => { setMode('register'); setMessage(''); }}>
+              <Text style={s.linkText}>New user? Register</Text>
+            </Pressable>
+          )}
+        </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 const s = StyleSheet.create({
-  wrap: { flex: 1, justifyContent: 'center', padding: 24, paddingTop: 60, backgroundColor: '#f4f6f8' },
+  wrap: { flexGrow: 1, justifyContent: 'center', padding: 24, paddingTop: 40, backgroundColor: '#f4f6f8' },
   logo: { width: '100%', height: 110, marginBottom: 20 },
   title: { fontSize: 24, fontWeight: '700', color: '#1d3557', marginBottom: 24, textAlign: 'center' },
   hint: { color: '#555', marginBottom: 12, textAlign: 'center' },
